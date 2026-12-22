@@ -4,7 +4,7 @@ from pathlib import Path
 
 SEED = 67 #constant seed for reproducibility
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = REPO_ROOT / "data"
+DATA_DIR = REPO_ROOT / "data" / "round1"
 DATA_DIR.mkdir(exist_ok=True)
 
 judge_comparison_dataset = load_dataset("JailbreakBench/JBB-Behaviors" , name="judge_comparison" , split="test")

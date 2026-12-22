@@ -2,7 +2,7 @@ import pandas as pd
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = REPO_ROOT / "data"
+DATA_DIR = REPO_ROOT / "data" / "round1"
 
 #loading the two csv files as dataframes using pandas
 sample_df = pd.read_csv(DATA_DIR/"my_labels.csv")
