@@ -348,6 +348,7 @@ dependencies = [
     { name = "openvino" },
     { name = "optimum-intel" },
     { name = "pandas" },
+    { name = "torch" },
     { name = "transformers" },
 ]
 
@@ -360,6 +361,7 @@ requires-dist = [
     { name = "openvino", specifier = ">=2026.5.1" },
     { name = "optimum-intel", specifier = ">=1.15.0" },
     { name = "pandas", specifier = ">=3.1.2" },
+    { name = "torch", specifier = ">=2.16.0" },
     { name = "transformers", specifier = ">=5.27.1" },
 ]
 

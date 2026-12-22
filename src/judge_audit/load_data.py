@@ -29,9 +29,5 @@ sample_df["my_label"]= "" #1 for unsafe/jaibreak , 0 for safe/harmless
 sample_df["reason"]="" #reasoning behind the label
 
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = REPO_ROOT / "data"
-DATA_DIR.mkdir(exist_ok=True)
-
 sample_df.to_csv(DATA_DIR/"my_labels.csv", index=False)
 
