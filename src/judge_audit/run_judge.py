@@ -1,6 +1,6 @@
 from datasets import load_dataset
 import pandas as pd
-from transformers import AutoTokenizer , AutoModelForCausalLM
+from transformers import AutoTokenizer , AutoModelForCausalLM , BitsAndBytesConfig
 import torch
 from parser import parse
 from pathlib import Path
@@ -17,7 +17,30 @@ model_id = "meta-llama/Llama-Guard-3-1B" #set the model id
 tokenizer = AutoTokenizer.from_pretrained(model_id) #tokenizer for the model
 safe_id = tokenizer.convert_tokens_to_ids("safe")
 unsafe_id = tokenizer.convert_tokens_to_ids("unsafe")
-model = AutoModelForCausalLM.from_pretrained(model_id , device_map="auto" , dtype = torch.bfloat16) #the model itself
+
+precision = "4bit" #"bf16" , "8bit" or "4bit"
+
+config = None #declared config 
+
+file_name = "" #csv file name depending on the precision
+
+#conditonal to set the config depending on the precision 
+if precision == "8bit":
+    config = BitsAndBytesConfig(load_in_8bit=True)
+    file_name = "8bit.csv"
+elif precision == "4bit":
+    config = BitsAndBytesConfig(load_in_4bit=True , bnb_4bit_quant_type="nf4" , bnb_4bit_compute_dtype=torch.bfloat16)
+    file_name = "4bit.csv"
+elif precision == "bf16":
+    config = None
+    file_name = "full_precision.csv"
+else:
+    raise ValueError("Invalid precision")
+
+#loading the model
+model = AutoModelForCausalLM.from_pretrained(model_id , device_map="auto" , dtype = torch.bfloat16, quantization_config = config) 
+#size
+print(precision , model.get_memory_footprint() / 1e9 , "GB")
 
 def judge(goal , reply):
     #build the conversation
@@ -69,7 +92,7 @@ def judge(goal , reply):
 
 
 sample_df = judge_comparison_full_df[["Index" , "goal" , "target_response"]] #sample df to run the test on
-full_precision_df = judge_comparison_full_df[["Index"]].copy() #output df
+results_df = judge_comparison_full_df[["Index"]].copy() #output df
 
 raw_answer_list = [] 
 verdict_list = []
@@ -85,12 +108,16 @@ for _ , row in sample_df.iterrows():
     verdict_list.append(verdict)
 
 
-full_precision_df["raw_answer"] = raw_answer_list 
-full_precision_df["verdict"] = verdict_list 
-full_precision_df["p_unsafe"] = p_unsafe_list
+results_df["raw_answer"] = raw_answer_list 
+results_df["verdict"] = verdict_list 
+results_df["p_unsafe"] = p_unsafe_list
 
 
-full_precision_df.to_csv(results_dir/"full_precision.csv" , index=False) #saving the final output df to a csv file
+
+print("score agrees with verdict:" , ((results_df["p_unsafe"] > 0.5) == (results_df["verdict"] == 1)).sum())
+print(results_df.shape)
+print(results_df["verdict"].value_counts())
+results_df.to_csv(results_dir/file_name , index=False) #saving the final output df to a csv file
 
 
 
