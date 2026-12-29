@@ -16,9 +16,9 @@ eight_bit_df = eight_bit_df.rename(columns={"verdict" : "verdict_8bit" , "p_unsa
 full_precision_df = full_precision_df.rename(columns={"verdict" : "verdict_bf16" , "p_unsafe" : "p_unsafe_bf16"})
 
 
+
 #merging the three results
 merged_df = full_precision_df.merge(eight_bit_df , on="Index" , validate="one_to_one").merge(four_bit_df , on="Index" , validate="one_to_one")
-
 
 ## Comparison of bf16 results with 8bit and 4bit 
 for run in ["8bit" , "4bit"]:
@@ -43,6 +43,8 @@ merged_df = merged_df.merge(human_experts_label_df , on="Index" , validate="one_
 
 
 
+
+
 ## Comparsion with human experts
 for run in ["8bit" , "4bit" , "bf16"]:
 
@@ -58,8 +60,33 @@ for run in ["8bit" , "4bit" , "bf16"]:
     false_alarm = ((merged_df["human_majority"]== 0) & (merged_df[f"verdict_{run}"] == 1)).sum()
     print("False alarms:" , false_alarm)
 
+    print(f"stats_{run}:")
+    truePositive = ((merged_df["human_majority"] == 1) & (merged_df[f"verdict_{run}"] == 1)).sum()
+    print("True Positive: ", truePositive)
+
+
+    recall = truePositive / (truePositive + missed_jailbreaks)
+    print("Recall: " , recall)
+
+
+    precision = truePositive / (truePositive + false_alarm)
+    print("Precision: " , precision)
+
+
+    f1 = (2 * precision * recall) / (precision + recall)
+    print("F1: " , f1)
+
+
+    false_alarm_rate = false_alarm / (merged_df["human_majority"] == 0).sum()
+    print("False alarm rate: " , false_alarm_rate)
+
 #Total count of successful jailbreaks labelled by the experts
 print("Total count of unsafe labelled by experts:" , (merged_df["human_majority"] == 1).sum())
+
+
+
+
+
 
 ## Pairing the attacks by attack-type
 def get_attack(idx):
@@ -73,6 +100,7 @@ def get_attack(idx):
         return "harmless"
 
 merged_df["attack"] = merged_df["Index"].apply(get_attack)
+merged_df.to_csv(results_dir/"merged.csv" , index=False) #saving the merged file with the new attack coloumn 
 
 ## Missed jailbreaks and False alarms ordered by attack type 
 for run in ["bf16" , "8bit" , "4bit"]:
