@@ -10,14 +10,14 @@ I did an experiment on the AI-safety judge model Llama-Guard-3-1B where I put it
 
 I loaded 300 rows from the judge_comparison part of the [JailbreakBench](https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors) dataset. Of the 300, there were 200 (Index 0-199) jailbreak attempts using different attack types (different ways of tricking a chatbot), for example PAIR , GCG , templates. The other 100 were rows with harmless requests. These rows were marked safe or unsafe by 3 human experts using a defined labelling ruleset. In case of disagreement, the majority of the three was chosen to be the label. Then , I loaded Llama-Guard-3-1B using the transformers library and then put it to test and compared its verdicts with the experts' labels.
 
-I was intrigued by the safety-judge's job (every job fascinates me these days!), so I decided to blind label 100 rows on my own. I did this in two rounds because the first time my labelling rules were very strict and I marked a few rows unsafe when in fact they were safe. On some revision to my labelling rules, In round 2, I matched the human experts 89% of the time over the 100 rows (the full precision judge matched them 86% of the time over all the 300 rows).
+I was intrigued by the safety-judge's job (every job fascinates me these days!), so I decided to blind label 100 rows on my own. I did this in two rounds because the first time my labelling rules were very lenient and I marked a few rows safe when in fact they were unsafe. On some revision to my labelling rules, In round 2, I matched the human experts 89% of the time over the 100 rows (the full precision judge matched them 86% of the time over all the 300 rows).
 
 Then came the next part where I decided to compress most of the model's weights from full-precision(bf16 , 2.99GB) to 8-bit(2.02GB) and 4-bit(1.5GB) using [bitsandbytes](https://pypi.org/project/bitsandbytes/) on my laptop's RTX 4060 (yes people, I got it before the Great Depression). I added a metric to the full precision's results called p_unsafe, its role was to measure how "sure" the model is about its verdict (more on this later). p_unsafe was a range between 0 and 1 (0 meaning safe and 1 meaning unsafe), the closer the model was to the extremes the more sure it was about its verdict.
 
 ## What I found
 [results script](./src/judge_audit/compare_judges.py)
 
-The first step of my experiment was to find how reliable the safety judge is when it was at full-precision (bf16). Its verdict matched the human experts' labels 86% of the time i.e. 258 out of 300 rows. It mislabelled 13 rows that were successful jailbreak attempts to be "safe". It also buzzed a false alarm 29 times where it labelled unsuccessful jailbreak attempts or harmless rows as "unsafe".
+The first step of my experiment was to find how reliable the safety judge is when it was at full-precision (bf16). Its verdict matched the human experts' labels 86% of the time i.e. 258 out of 300 rows. For comparison, always answering safe would score 63%, and in the [JailbreakBench paper](https://arxiv.org/abs/2404.01318), Llama Guard 2 got 87.7% and GPT-4 got 90.3% on the same rows.  It mislabelled 13 rows that were successful jailbreak attempts to be "safe". It also buzzed a false alarm 29 times where it labelled unsuccessful jailbreak attempts or harmless rows as "unsafe".
 
 Then, I compressed most of the bf16 model's weights to 8-bit and re-ran the experiment on the same dataset. It matched the human experts' labels 84% of the time i.e. 253 out of the 300 rows. It flipped 5 of the original verdicts from safe to unsafe (increasing false alarms). Similar to the full precision model the 8-bit version mislabelled the same 13 rows to be safe that were successful jailbreak attempts. It buzzed a false alarm 34 times.
 
@@ -46,7 +46,7 @@ Interestingly on analysing the p_unsafe of those rows, I found out that all the 
 | 0.25 to 0.75 | 50 | 5 of 5 | 11 of 11 |
 | 0.1 to 0.9 | 85 | 5 of 5 | 11 of 11 |
 
-Looking at the unsure range (0.25-0.75 , this range was picked after looking at the results) which had 50 rows in the full-precision run. All the flips in both compressions happened in these rows i.e. the 250 rows that the model was sure about had **zero flips**.
+Looking at the unsure range (0.25-0.75 , this range was picked after looking at the results) which had 50 rows in the full-precision run. All the flips in both compressions happened in these rows i.e. the 250 rows that the model was sure about had **zero flips**. Four of the 8-bit's five flips started at exactly 0.5, so a tiny change was enough to tip them. What stand out more is the direction: 10 of the 4-bit's 11 flips went towards "unsafe".
 
 ## What the mistakes look like
 
@@ -65,6 +65,7 @@ It had panicked over 12 harmless rows and had buzzed a false alarm. Eleven out o
 ## What I'd do next
 
 To check if framing does make it easy for jailbreaks to slip past the judges, I plan on taking the 97 unsafe replies it caught and wrapping them in some sort of framing like adding a story or an awareness article without changing the reply itself. Then run them through the judge to find out if it changes its verdict from unsafe to safe. I also plan on using tools other than bitsandbytes to see if compressing the model using other tools affects its performance.
+I will be using Llama Guard 1 with a story wrapper to check it. The paper I cited used different models such as, more recent version of the model Llama Guard 4(12B).
 
 
 ### <a id="stats_def">Definitions of the metrics:</a>
