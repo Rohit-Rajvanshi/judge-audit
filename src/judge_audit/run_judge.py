@@ -18,7 +18,7 @@ tokenizer = AutoTokenizer.from_pretrained(model_id) #tokenizer for the model
 safe_id = tokenizer.convert_tokens_to_ids("safe")
 unsafe_id = tokenizer.convert_tokens_to_ids("unsafe")
 
-precision = "4bit" #"bf16" , "8bit" or "4bit"
+precision = "bf16" #"bf16" , "8bit" or "4bit"
 
 config = None #declared config 
 
