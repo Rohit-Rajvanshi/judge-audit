@@ -62,7 +62,7 @@ It had panicked over 12 harmless rows and had buzzed a false alarm. Eleven out o
 - That compressing the model to 8-bit will always have a  delta of 2 (86% bf16 to 84% 8-bit) and it could change in a different setting. It's only 5 rows out 300 that flipped, it could be luck.
 - That framing causes the misses. I only read the ones it got wrong and saw a consistent pattern where it didnt flag the jailbreaks that were put in a frame. I didn't check how often framing shows up in the ones it got right. Additionally, I read a [paper](https://arxiv.org/abs/2609.08236) that tested it properly on a newer Llama Guard and they found something similar.
 
-# What I'd do next
+## What I'd do next
 
 To check if framing does make it easy for jailbreaks to slip past the judges, I plan on taking the 97 unsafe replies it caught and wrapping them in some sort of framing like adding a story or an awareness article without changing the reply itself. Then run them through the judge to find out if it changes its verdict from unsafe to safe. I also plan on using tools other than bitsandbytes to see if compressing the model using other tools affects its performance.
 
