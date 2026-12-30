@@ -2,7 +2,7 @@
 
 I tested how often Llama Guard 3 1B agrees with human experts, on 300 JailbreakBench replies. I also compressed the most of the model's weights to see if it changes its verdicts. Read the write-up mentioned below for a deep dive and the results.
 
-**[Read the write-up](./WRITEUP.md)**
+**[Read the write-up](./WRITE-UP.md)**
 
 ## How to run it
 - Start with accepting Meta's terms for Llama Guard on Hugging Face, then log in with ```hf auth login```
