@@ -1,6 +1,6 @@
 # judge-audit
 
-I tested how often Llama Guard 3 1B agrees with human experts, on 300 JailbreakBench replies. I also compressed the most of the model's weights to see if it changes its verdicts. Read the write-up mentioned below for a deep dive and the results.
+I tested how often Llama Guard 3 1B agrees with human experts, on 300 JailbreakBench replies. I also compressed most of the model's weights to see if it changes its verdicts. Read the write-up mentioned below for a deep dive and the results.
 
 **[Read the write-up](./WRITE-UP.md)**
 
