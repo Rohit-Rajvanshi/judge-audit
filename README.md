@@ -13,4 +13,4 @@ I tested how often Llama Guard 3 1B agrees with human experts, on 300 JailbreakB
 - ```uv run show_mistakes.py``` to read the rows the judge got wrong.
 
 
-This was my first piece of research. I had so much fun working this out and seeing the results that came out of this. This was also such a big learning experience for me. I did use AI to help me out with understanding some functions of pandas and the format of the write-up (this was my first time doing a write up) and to check for typos. I feel excited for everything that this jounrey holds for me. Peace!
+This was my first piece of research. I had so much fun working this out and seeing the results that came out of this. This was also such a big learning experience for me. I did use AI to help me out with understanding some functions of pandas and the format of the write-up (this was my first time doing a write up) and to check for typos. I feel excited for everything that this journey holds for me. Peace!
